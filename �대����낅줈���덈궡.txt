@@ -1,0 +1,14 @@
+이 ZIP은 실제 쿠로미 테마 원본 리소스와 Android 빌드 설정을 함께 포함한 수정본입니다.
+
+GitHub 저장소 최상위에 ZIP 자체가 아니라 압축을 푼 내부 항목 전체를 업로드하세요.
+최상위에 반드시 다음 항목들이 보여야 합니다:
+- .github/workflows/build-apk.yml
+- app/src/main/ (AndroidManifest.xml, java, res, theme, theme-adv 포함)
+- gradle/
+- build.gradle.kts
+- settings.gradle.kts
+- gradle.properties
+- gradlew
+
+업로드 후 GitHub 저장소의 Actions 탭에서 'Build Kuromi KakaoTalk Theme APK' 실행을 선택하고 Run workflow를 누릅니다.
+빌드 성공 후 실행 기록 하단 Artifacts에서 kuromi-dark-kakao-theme-apk를 다운로드합니다.
