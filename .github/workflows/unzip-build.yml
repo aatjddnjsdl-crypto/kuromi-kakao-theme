@@ -1,4 +1,3 @@
-
 name: Build Kuromi APK
 
 on:
@@ -15,20 +14,22 @@ jobs:
       - name: Extract Android project
         run: |
           ZIP=$(find . -maxdepth 1 -type f -name '*.zip' | head -n 1)
-          test -f "$ZIP" || {
+
+          if [ -z "$ZIP" ]; then
             echo "Project ZIP not found"
             ls -la
             exit 1
-          }
+          fi
 
           mkdir extracted
           unzip -q "$ZIP" -d extracted
 
           GRADLEW=$(find extracted -type f -name gradlew -print -quit)
-          test -n "$GRADLEW" || {
+
+          if [ -z "$GRADLEW" ]; then
             echo "gradlew not found"
             exit 1
-          }
+          fi
 
           PROJECT_DIR=$(dirname "$GRADLEW")
           cp -a "$PROJECT_DIR"/. .
@@ -36,6 +37,17 @@ jobs:
           test -f gradle/wrapper/gradle-wrapper.jar
           test -f app/build.gradle.kts
           chmod +x gradlew
+
+      - name: Fix missing Kuromi tab icons
+        run: |
+          for D in app/src/main/theme/drawable-xxhdpi app/src/main/theme/drawable-sw600dp; do
+            cp "$D/theme_maintab_ico_chats_focused_image.png" "$D/theme_maintab_ico_call_focused_image.png"
+            cp "$D/theme_maintab_ico_chats_image.png" "$D/theme_maintab_ico_call_image.png"
+            cp "$D/theme_maintab_ico_friends_focused_image.png" "$D/theme_maintab_ico_now_focused_image.png"
+            cp "$D/theme_maintab_ico_friends_image.png" "$D/theme_maintab_ico_now_image.png"
+            cp "$D/theme_maintab_ico_shopping_focused_image.png" "$D/theme_maintab_ico_piccoma_focused_image.png"
+            cp "$D/theme_maintab_ico_shopping_image.png" "$D/theme_maintab_ico_piccoma_image.png"
+          done
 
       - name: Set up Java
         uses: actions/setup-java@v4
