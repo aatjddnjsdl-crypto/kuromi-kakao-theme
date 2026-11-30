@@ -7,32 +7,44 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Unzip project
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
         run: |
-          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
-          test -n "$ZIP"
+          ZIP="./kuromi_kakao_theme_GitHub_upload.zip"
+          test -f "$ZIP" || {
+            echo "Project ZIP not found"
+            ls -la
+            exit 1
+          }
+
           mkdir extracted
           unzip -q "$ZIP" -d extracted
-          cp -a extracted/. .
 
-      - uses: actions/setup-java@v4
+          GRADLEW=$(find extracted -type f -name gradlew -print -quit)
+          test -n "$GRADLEW" || {
+            echo "gradlew not found"
+            exit 1
+          }
+
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          cp -a "$PROJECT_DIR"/. .
+
+          test -f gradle/wrapper/gradle-wrapper.jar
+          test -f app/build.gradle.kts
+          chmod +x gradlew
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Locate Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls "$ANDROID_HOME/platforms"
-
       - name: Build APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
+        run: ./gradlew --no-daemon :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
